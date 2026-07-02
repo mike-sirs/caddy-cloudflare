@@ -1,0 +1,32 @@
+# OpenWrt router deployment (192.168.88.1)
+# Backends on NAS (192.168.88.20) are reached via host-published ports.
+networks:
+  local_88:
+    driver: ipvlan
+    driver_opts:
+      parent: br-lan.88
+      ipvlan_mode: l2
+    ipam:
+      config:
+        - subnet: 192.168.88.0/24
+          gateway: 192.168.88.1
+
+services:
+  caddy:
+    container_name: caddy
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    environment:
+      CF_API_TOKEN: ${CF_API_TOKEN}
+      ZERO_SSL_KEY: ${ZERO_SSL_KEY}
+    image: ghcr.io/mike-sirs/caddy-cloudflare:main
+    networks:
+      local_88:
+        ipv4_address: 192.168.88.4
+    restart: always
+    volumes:
+      - /nvme/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - /nvme/caddy/data:/root/.local/share/caddy
+      - /nvme/caddy/config:/config
