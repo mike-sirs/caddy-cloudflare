@@ -1,6 +1,6 @@
-FROM golang:1.25.3-alpine3.22 AS caddy_builder
+FROM golang:1.27.5-alpine3.25 AS caddy_builder
 
-ENV VAR_CADDY=2.10.2
+ENV VAR_CADDY=2.11.9
 
 RUN apk update && \
     apk add --no-cache build-base wget git
