@@ -1,0 +1,58 @@
+{
+	dns cloudflare {env.CF_API_TOKEN}
+	email 6318613@gmail.com
+	log {
+		level error
+	}
+}
+
+*.ms-cloud.us {
+	tls {
+		protocols tls1.3
+		dns cloudflare {env.CF_API_TOKEN}
+		resolvers 1.1.1.1 8.8.8.8
+		propagation_timeout 15m
+	}
+}
+
+https://nxc.ms-cloud.us {
+	reverse_proxy http://192.168.88.20:9001
+}
+https://gfn.ms-cloud.us {
+	reverse_proxy http://192.168.88.20:30037
+}
+https://hass.ms-cloud.us {
+	reverse_proxy http://192.168.88.216:20810
+}
+https://olma.ms-cloud.us {
+	@allowed_ips remote_ip 192.168.88.0/24 2603:8088:2b00:8ce5::/64
+	reverse_proxy http://192.168.88.15:30068
+}
+https://omada.ms-cloud.us {
+	@allowed_ips remote_ip 192.168.88.0/24 2603:8088:2b00:8ce5::/64
+	route {
+		reverse_proxy @allowed_ips https://192.168.88.20:30077 {
+			transport http {
+				tls
+				tls_insecure_skip_verify
+			}
+		}
+		respond 403
+	}
+}
+
+https://z2m.ms-cloud.us {
+	@allowed_ips remote_ip 192.168.88.0/24 2603:8088:2b00:8ce5::/64
+	route {
+		reverse_proxy @allowed_ips http://192.168.88.20:8099
+		respond 403
+	}
+}
+
+https://llmp.ms-cloud.us {
+	@allowed_ips remote_ip 192.168.88.0/24 2603:8088:2b00:8ce5::/64
+	route {
+		reverse_proxy @allowed_ips http://192.168.88.20:4000
+		respond 403
+	}
+}
